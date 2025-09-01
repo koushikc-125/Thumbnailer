@@ -25,9 +25,9 @@ fun SimpleButton(
     FilledTonalIconButton(
         onClick = onBack,
         colors = IconButtonColors(
-            containerColor = MaterialTheme.colorScheme.secondary,
+            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
             disabledContainerColor = Color.Red,
-            contentColor = MaterialTheme.colorScheme.onSecondary,
+            contentColor = MaterialTheme.colorScheme.primary.copy(.6f),
             disabledContentColor = Color.Red
         ),
         shapes = IconButtonShapes(

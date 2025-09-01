@@ -62,10 +62,14 @@ dependencies {
     implementation(libs.androidx.material.icons.extended)
     //ktor
     implementation(libs.bundles.koin)
-    //haze
-    implementation(libs.haze)
     //navigation
     implementation(libs.navigation.compose)
     //serialization
     implementation(libs.kotlinx.serialization.json)
+    //kotlinxCollection
+    implementation(libs.kotlinx.collections.immutable)
+    //coil
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+
 }

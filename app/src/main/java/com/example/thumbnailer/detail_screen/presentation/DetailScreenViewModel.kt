@@ -6,4 +6,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class DetailScreenViewModel() : ViewModel() {
     private val _state = MutableStateFlow(DetailScreenUiState())
     val state = _state
+
+    fun onAction(action: DetailScreenAction) {
+        when(action) {
+            is DetailScreenAction.OnSelectedBookChange -> {}
+        }
+    }
 }

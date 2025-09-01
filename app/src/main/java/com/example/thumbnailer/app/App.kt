@@ -2,12 +2,24 @@ package com.example.thumbnailer.app
 
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navigation
 import com.example.thumbnailer.core.presentation.designsystem.theme.ThumbnailerTheme
+import com.example.thumbnailer.detail_screen.SelectedItemViewModel
+import com.example.thumbnailer.detail_screen.presentation.DetailScreenAction
 import com.example.thumbnailer.detail_screen.presentation.DetailScreenRoot
 import com.example.thumbnailer.detail_screen.presentation.DetailScreenViewModel
 import com.example.thumbnailer.home_screen.presentation.HomeScreenRoot
@@ -24,18 +36,7 @@ fun App() {
         NavHost(
             navController = navController,
             startDestination = Route.NavGraph,
-            enterTransition = {
-                slideInHorizontally(initialOffsetX = { it })
-            },
-            exitTransition = {
-                slideOutHorizontally(targetOffsetX = { -it })
-            },
-            popEnterTransition = {
-                slideInHorizontally(initialOffsetX = { -it })
-            },
-            popExitTransition = {
-                slideOutHorizontally(targetOffsetX = { it })
-            }
+            modifier = Modifier.background(MaterialTheme.colorScheme.background)
         ) {
             navigation<Route.NavGraph>(
                 startDestination = Route.HomeScreen
@@ -50,8 +51,21 @@ fun App() {
                         }
                     )
                 }
-                composable<Route.SearchScreen> {
+                composable<Route.SearchScreen>(
+                    enterTransition = {
+                        slideInHorizontally(initialOffsetX = { it })
+                    },
+                    exitTransition = {
+                        slideOutHorizontally(targetOffsetX = { it })
+                    }
+                ) {
                     val vm = koinViewModel<SearchScreenViewModel>()
+                    val selectedItemViewModel =
+                        it.sharedKoinViewModel<SelectedItemViewModel>(navController)
+
+                    LaunchedEffect(true) {
+                        selectedItemViewModel.onSelectItem(null)
+                    }
 
                     SearchScreenRoot(
                         vm = vm,
@@ -63,6 +77,15 @@ fun App() {
                 }
                 composable<Route.DetailScreen> {
                     val vm = koinViewModel<DetailScreenViewModel>()
+                    val selectedBookViewModel =
+                        it.sharedKoinViewModel<SelectedItemViewModel>(navController)
+                    val selectedItem by selectedBookViewModel.selectedItem.collectAsStateWithLifecycle()
+
+                    LaunchedEffect(selectedItem) {
+                        selectedItem?.let {
+                            vm.onAction(DetailScreenAction.OnSelectedBookChange(it))
+                        }
+                    }
                     DetailScreenRoot(
                         viewModel = vm,
                         onBackPress = {
@@ -73,4 +96,17 @@ fun App() {
             }
         }
     }
+}
+
+@Composable
+private inline fun <reified T : ViewModel> NavBackStackEntry.sharedKoinViewModel(
+    navController: NavController
+): T {
+    val navGraphRoute = destination.parent?.route ?: return koinViewModel<T>()
+    val parentEntry = remember(this) {
+        navController.getBackStackEntry(navGraphRoute)
+    }
+    return koinViewModel(
+        viewModelStoreOwner = parentEntry
+    )
 }
