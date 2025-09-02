@@ -8,4 +8,8 @@ class HomeScreenViewModel(): ViewModel() {
     private val _state = MutableStateFlow(HomeScreenUiState())
 
     val state = _state
+
+    fun onAction(action: HomeScreenAction) {
+
+    }
 }

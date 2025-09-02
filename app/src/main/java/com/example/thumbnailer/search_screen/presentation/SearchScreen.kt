@@ -3,8 +3,10 @@
 package com.example.thumbnailer.search_screen.presentation
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
@@ -44,6 +46,7 @@ private fun SearchScreen(
             TopAppBar(
                 title = {},
                 navigationIcon = {
+                    Spacer(Modifier.width(4.dp))
                     SimpleButton(onBackPress, ApplicationIcon.Back)
                 }
             )
@@ -63,7 +66,7 @@ private fun SearchScreen(
 @Composable
 private fun SearchScreePreview() {
     ThumbnailerTheme {
-        val state = SearchScreenUiState("", true)
+        val state = SearchScreenUiState()
         SearchScreen(state, {})
     }
 }

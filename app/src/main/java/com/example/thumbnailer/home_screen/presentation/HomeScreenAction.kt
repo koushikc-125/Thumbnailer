@@ -1,4 +1,5 @@
 package com.example.thumbnailer.home_screen.presentation
 
-interface HomeScreenAction {
+sealed interface HomeScreenAction {
+    data object OnSearchButtonClick : HomeScreenAction
 }

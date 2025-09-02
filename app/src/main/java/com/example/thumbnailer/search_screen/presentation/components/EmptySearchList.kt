@@ -13,13 +13,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.thumbnailer.core.presentation.designsystem.icon.ApplicationIcon
-import com.example.thumbnailer.R
 
 @Composable
-fun Empty(
+fun EmptySearchList(
     imageVector: ImageVector = ApplicationIcon.Add,
     suggestion: Boolean = true,
     color: Color = MaterialTheme.colorScheme.primary
@@ -39,13 +37,13 @@ fun Empty(
         )
 
         Text(
-            text = "stringResource(R.string.empty)",
+            text = "It's empty here",
             color = color
         )
 
         if (suggestion) {
             Text(
-                text = "stringResource(R.string.suggestion)",
+                text = "See the search icon above?",
                 color = color
             )
         }

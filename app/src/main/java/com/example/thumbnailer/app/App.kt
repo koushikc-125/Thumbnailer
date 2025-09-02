@@ -36,7 +36,19 @@ fun App() {
         NavHost(
             navController = navController,
             startDestination = Route.NavGraph,
-            modifier = Modifier.background(MaterialTheme.colorScheme.background)
+            modifier = Modifier.background(MaterialTheme.colorScheme.background),
+            enterTransition = {
+                slideInHorizontally(initialOffsetX = { it })
+            },
+            exitTransition = {
+                slideOutHorizontally(targetOffsetX = { -it })
+            },
+            popEnterTransition = {
+                slideInHorizontally(initialOffsetX = { -it })
+            },
+            popExitTransition = {
+                slideOutHorizontally(targetOffsetX = { it })
+            }
         ) {
             navigation<Route.NavGraph>(
                 startDestination = Route.HomeScreen
@@ -51,14 +63,7 @@ fun App() {
                         }
                     )
                 }
-                composable<Route.SearchScreen>(
-                    enterTransition = {
-                        slideInHorizontally(initialOffsetX = { it })
-                    },
-                    exitTransition = {
-                        slideOutHorizontally(targetOffsetX = { it })
-                    }
-                ) {
+                composable<Route.SearchScreen> {
                     val vm = koinViewModel<SearchScreenViewModel>()
                     val selectedItemViewModel =
                         it.sharedKoinViewModel<SelectedItemViewModel>(navController)
