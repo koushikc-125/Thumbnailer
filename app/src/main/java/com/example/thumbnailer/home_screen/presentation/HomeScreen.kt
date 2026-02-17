@@ -4,13 +4,9 @@ package com.example.thumbnailer.home_screen.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -19,25 +15,25 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.thumbnailer.core.presentation.designsystem.components.SimpleButton
-import com.example.thumbnailer.core.presentation.designsystem.components.SimpleElevatedCard
+import com.example.thumbnailer.core.presentation.designsystem.components.MaskBackground
+import com.example.thumbnailer.core.presentation.designsystem.components.SimpleFilledTonalIconButton
 import com.example.thumbnailer.core.presentation.designsystem.components.ThemePreview
 import com.example.thumbnailer.core.presentation.designsystem.icon.ApplicationIcon
 import com.example.thumbnailer.core.presentation.designsystem.theme.ThumbnailerTheme
+import com.example.thumbnailer.home_screen.presentation.components.RecentList
+import com.example.thumbnailer.search_screen.domain.model.SearchResult
 import com.example.thumnailerp.yt.presentation.home.components.EmptyHomeScreen
-import kotlinx.collections.immutable.toImmutableList
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun HomeScreenRoot(
     viewModel: HomeScreenViewModel = koinViewModel(),
-    onSearchButtonClick: () -> Unit
+    onItemClick: (SearchResult) -> Unit,
+    onSearchButtonClick: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -45,8 +41,13 @@ fun HomeScreenRoot(
         state = state,
         onAction = { action ->
             when (action) {
-                is HomeScreenAction.OnSearchButtonClick -> onSearchButtonClick()
-                else -> Unit
+                is HomeScreenAction.OnSearchButtonClick -> {
+                    onSearchButtonClick()
+                }
+
+                is HomeScreenAction.OnRecentItemClick -> {
+                    onItemClick(action.result)
+                }
             }
             viewModel.onAction(action)
         }
@@ -59,16 +60,6 @@ fun HomeScreen(
     state: HomeScreenUiState,
     onAction: (HomeScreenAction) -> Unit,
 ) {
-    val backgroundColor = MaterialTheme.colorScheme.background
-    val gradientColors = listOf(
-        backgroundColor,
-        Color.Transparent
-    ).toImmutableList()
-
-    val gradientBrush = remember(gradientColors) {
-        Brush.verticalGradient(colors = gradientColors)
-    }
-
     Scaffold(
         topBar = {
             TopAppBar(
@@ -76,14 +67,14 @@ fun HomeScreen(
                     containerColor = Color.Transparent
                 ),
                 modifier = Modifier
-                    .background(brush = gradientBrush),
+                    .background(brush = MaskBackground.maskGradient()),
                 title = {
                     Text("Thumbnailer", style = MaterialTheme.typography.headlineMedium)
                 },
                 actions = {
-                    SimpleButton(
-                        { onAction(HomeScreenAction.OnSearchButtonClick) },
-                        ApplicationIcon.Search
+                    SimpleFilledTonalIconButton(
+                        onClick = { onAction(HomeScreenAction.OnSearchButtonClick) },
+                        icon = ApplicationIcon.Search
                     )
                     Spacer(Modifier.width(4.dp))
                 }
@@ -97,20 +88,11 @@ fun HomeScreen(
             if (state.recentItem.isEmpty()) {
                 EmptyHomeScreen()
             } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 24.dp),
-                    contentPadding = PaddingValues(
-                        top = paddingValues.calculateTopPadding(),
-                        bottom = paddingValues.calculateBottomPadding()
-                    )
-                ) {
-                    items(10) {
-                        SimpleElevatedCard(onClick = {}) {}
-                        Spacer(Modifier.height(8.dp))
-                    }
-                }
+                RecentList(
+                    paddingValues = paddingValues,
+                    result = state.recentItem,
+                    onItemClick = {}
+                )
             }
         }
     }
@@ -121,6 +103,64 @@ fun HomeScreen(
 private fun HomeScreenPreview() {
     ThumbnailerTheme {
         val state = HomeScreenUiState(
+            recentItem = listOf(
+                SearchResult(
+                    itemId = "1",
+                    title = "Hitesh Choudhary",
+                    profileUrl = ""
+                ),
+                SearchResult(
+                    itemId = "2",
+                    title = "Hitesh Choudhary",
+                    profileUrl = ""
+                ),
+                SearchResult(
+                    itemId = "3",
+                    title = "Hitesh Choudhary",
+                    profileUrl = ""
+                ),
+                SearchResult(
+                    itemId = "4",
+                    title = "Hitesh Choudhary",
+                    profileUrl = ""
+                ),
+                SearchResult(
+                    itemId = "5",
+                    title = "Hitesh Choudhary",
+                    profileUrl = ""
+                ),
+                SearchResult(
+                    itemId = "6",
+                    title = "Hitesh Choudhary",
+                    profileUrl = ""
+                ),
+                SearchResult(
+                    itemId = "7",
+                    title = "Hitesh Choudhary",
+                    profileUrl = ""
+                ),
+                SearchResult(
+                    itemId = "8",
+                    title = "Hitesh Choudhary",
+                    profileUrl = ""
+                ),
+                SearchResult(
+                    itemId = "9",
+                    title = "Hitesh Choudhary",
+                    profileUrl = ""
+                ),
+                SearchResult(
+                    itemId = "10",
+                    title = "Hitesh Choudhary",
+                    profileUrl = ""
+                ),
+                SearchResult(
+                    itemId = "11",
+                    title = "Hitesh Choudhary",
+                    profileUrl = ""
+                ),
+
+                ),
             isLoading = true, error = null
         )
         HomeScreen(state, {})

@@ -56,35 +56,56 @@ fun App() {
                 composable<Route.HomeScreen> {
                     val vm = koinViewModel<HomeScreenViewModel>()
 
+                    val selectedItemViewModel = it.sharedKoinViewModel<SelectedItemViewModel>(navController)
+
+                    LaunchedEffect(selectedItemViewModel) {
+                        selectedItemViewModel.onSelectItem(null)
+                    }
+
                     HomeScreenRoot(
                         viewModel = vm,
                         onSearchButtonClick = {
                             navController.navigate(Route.SearchScreen)
+                        },
+                        onItemClick = { item ->
+                            selectedItemViewModel.onSelectItem(item)
+                            navController.navigate(
+                                Route.DetailScreen(item.itemId)
+                            )
                         }
                     )
                 }
                 composable<Route.SearchScreen> {
                     val vm = koinViewModel<SearchScreenViewModel>()
-                    val selectedItemViewModel =
-                        it.sharedKoinViewModel<SelectedItemViewModel>(navController)
 
-                    LaunchedEffect(true) {
+                    val selectedItemViewModel = it.sharedKoinViewModel<SelectedItemViewModel>(navController)
+
+                    LaunchedEffect(selectedItemViewModel) {
                         selectedItemViewModel.onSelectItem(null)
                     }
 
                     SearchScreenRoot(
                         vm = vm,
-                        onItemClick = {},
-                        onBackPress = {
+                        onBackClick = {
                             navController.navigateUp()
+                        },
+                        onItemClick = { result ->
+                            selectedItemViewModel.onSelectItem(result)
+                            navController.navigate(
+                                Route.DetailScreen(result.itemId)
+                            )
+                        },
+                        onClearItemClick = { itemId ->
+
                         }
                     )
                 }
                 composable<Route.DetailScreen> {
                     val vm = koinViewModel<DetailScreenViewModel>()
-                    val selectedBookViewModel =
-                        it.sharedKoinViewModel<SelectedItemViewModel>(navController)
-                    val selectedItem by selectedBookViewModel.selectedItem.collectAsStateWithLifecycle()
+
+                    val selectedItemViewModel = it.sharedKoinViewModel<SelectedItemViewModel>(navController)
+
+                    val selectedItem by selectedItemViewModel.selectedItem.collectAsStateWithLifecycle()
 
                     LaunchedEffect(selectedItem) {
                         selectedItem?.let {
@@ -105,7 +126,7 @@ fun App() {
 
 @Composable
 private inline fun <reified T : ViewModel> NavBackStackEntry.sharedKoinViewModel(
-    navController: NavController
+    navController: NavController,
 ): T {
     val navGraphRoute = destination.parent?.route ?: return koinViewModel<T>()
     val parentEntry = remember(this) {

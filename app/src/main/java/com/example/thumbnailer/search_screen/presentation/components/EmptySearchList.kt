@@ -12,13 +12,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.thumbnailer.core.presentation.designsystem.icon.ApplicationIcon
 
 @Composable
 fun EmptySearchList(
-    imageVector: ImageVector = ApplicationIcon.Add,
+    icon: ApplicationIcon = ApplicationIcon.Add,
     suggestion: Boolean = true,
     color: Color = MaterialTheme.colorScheme.primary
 ) {
@@ -27,14 +27,28 @@ fun EmptySearchList(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(
-            imageVector = imageVector,
-            contentDescription = "Empty Library",
-            modifier = Modifier
-                .size(128.dp)
-                .padding(16.dp),
-            tint = color
-        )
+        when(icon) {
+            is ApplicationIcon.VectorIcon -> {
+                Icon(
+                    imageVector = icon.icon,
+                    contentDescription = "Empty Library",
+                    modifier = Modifier
+                        .size(128.dp)
+                        .padding(16.dp),
+                    tint = color
+                )
+            }
+            is ApplicationIcon.ResourceIcon -> {
+                Icon(
+                    painter = painterResource(icon.resId),
+                    contentDescription = "Empty Library",
+                    modifier = Modifier
+                        .size(128.dp)
+                        .padding(16.dp),
+                    tint = color
+                )
+            }
+        }
 
         Text(
             text = "It's empty here",
